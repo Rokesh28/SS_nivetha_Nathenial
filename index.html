@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <title>Nivetha &amp; Nathaniel – Wedding Invitation</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Pinyon+Script&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -126,55 +126,52 @@
     <div class="e er"></div>
   </div>
 
-  <!-- Envelope Cover Overlay -->
-  <div id="env" role="button" tabindex="0" aria-label="Open invitation">
-    <svg class="pat" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <radialGradient id="bg" cx="50%" cy="48%" r="75%">
-          <stop offset="0" stop-color="#611728"/>
-          <stop offset="1" stop-color="#3a0a16"/>
-        </radialGradient>
-        <filter id="em" x="-5%" y="-5%" width="110%" height="110%">
-          <feDropShadow dx="-.8" dy="-.8" stdDeviation=".5" flood-color="#ff9fb0" flood-opacity=".28"/>
-          <feDropShadow dx="1.2" dy="1.6" stdDeviation=".9" flood-color="#200309" flood-opacity=".7"/>
-        </filter>
-        <g id="mt">
-          <path d="M0-52C10-42 20-30 14-14C10-4 16 6 18 16C20 30 8 42 0 52C-8 42-20 30-18 16C-16 6-10-4-14-14C-20-30-10-42 0-52Z"/>
-          <path d="M0-30C8-20 8-8 0 0C-8-8-8-20 0-30Z"/>
-          <path d="M0 4C6 12 6 24 0 32C-6 24-6 12 0 4Z"/>
-          <path d="M16-10C34-16 44-4 38 6C34 12 26 8 30 3" fill="none"/>
-          <path d="M-16-10C-34-16-44-4-38 6C-34 12-26 8-30 3" fill="none"/>
-          <circle cx="0" cy="-58" r="3"/>
-          <circle cx="0" cy="58" r="3"/>
-          <circle cx="24" cy="-36" r="2.2"/>
-          <circle cx="-24" cy="-36" r="2.2"/>
-          <circle cx="24" cy="36" r="2.2"/>
-          <circle cx="-24" cy="36" r="2.2"/>
+  <!-- 3D Floral Envelope Cover Overlay -->
+  <div id="env" role="button" tabindex="0" aria-label="Open wedding invitation">
+    <div class="env-stage">
+      <div class="env-inside" aria-hidden="true"></div>
+      <div class="env-card" aria-hidden="true">
+        <div class="env-card-sm">Wedding Invitation</div>
+        <div class="script env-card-names">Nathaniel &amp; Nivetha</div>
+        <div class="env-card-date">16 · 01 · 2027</div>
+      </div>
+      <div class="env-pocket" aria-hidden="true"></div>
+      <div class="env-flap" aria-hidden="true">
+        <div class="env-flap-front"></div>
+        <div class="env-flap-back"></div>
+      </div>
+      <div class="elab">You are invited</div>
+      <svg class="seal-halo" viewBox="0 0 576 1024" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="seal-glow-grad" cx="50%" cy="50%" r="50%">
+            <stop offset="48%" stop-color="#f6d892" stop-opacity="0"/>
+            <stop offset="70%" stop-color="#f6d892" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#f6d892" stop-opacity="0"/>
+          </radialGradient>
+          <clipPath id="seal-clip">
+            <circle cx="289" cy="549" r="63"/>
+          </clipPath>
+          <linearGradient id="seal-sheen-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff4d6" stop-opacity="0"/>
+            <stop offset="42%" stop-color="#fff4d6" stop-opacity="0"/>
+            <stop offset="50%" stop-color="#fff4d6" stop-opacity="0.38"/>
+            <stop offset="58%" stop-color="#fff4d6" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#fff4d6" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- Soft round golden glow (no outline/line) -->
+        <circle class="seal-aura" cx="289" cy="549" r="92" fill="url(#seal-glow-grad)"/>
+        <!-- Soft sheen sweeping across the seal -->
+        <g clip-path="url(#seal-clip)">
+          <rect class="seal-sheen" x="60" y="470" width="220" height="160" fill="url(#seal-sheen-grad)"/>
         </g>
-        <pattern id="dmk" width="100" height="140" patternUnits="userSpaceOnUse">
-          <g fill="#6c1a2d" stroke="#8d3045" stroke-width="1.2" stroke-linecap="round">
-            <use href="#mt" transform="translate(50 70) scale(1.05)"/>
-            <use href="#mt" transform="translate(0 0) scale(1.05)"/>
-            <use href="#mt" transform="translate(100 0) scale(1.05)"/>
-            <use href="#mt" transform="translate(0 140) scale(1.05)"/>
-            <use href="#mt" transform="translate(100 140) scale(1.05)"/>
-          </g>
-        </pattern>
-      </defs>
-      <rect width="400" height="860" fill="url(#bg)"/>
-      <g filter="url(#em)"><rect width="400" height="860" fill="url(#dmk)"/></g>
-      <path d="M-10 -10L200 430 410 -10Z" fill="none"/>
-      <path d="M0 0L200 430M400 0L200 430M0 860L200 430M400 860L200 430" stroke="#2a0610" stroke-opacity=".55" stroke-width="3" fill="none"/>
-      <path d="M0 3L200 433M400 3L200 433M0 863L200 433M400 863L200 433" stroke="#ff9fb0" stroke-opacity=".16" stroke-width="1.5" fill="none"/>
-      <path d="M0 0L200 430 0 860Z M400 0L200 430 400 860Z" fill="#1c0309" fill-opacity=".22"/>
-    </svg>
-    <div class="elab">You are invited</div>
-    <div class="sealb"><div class="seal2"><span>NN</span></div></div>
-    <div class="tap">
-      <svg viewBox="0 0 24 12" aria-hidden="true">
-        <path d="M2 10l10-8 10 8" fill="none" stroke="currentColor" stroke-width="1.6"/>
       </svg>
-      <span>TAP TO OPEN</span>
+      <div class="tap">
+        <svg viewBox="0 0 24 12" aria-hidden="true">
+          <path d="M2 10l10-8 10 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>TAP TO OPEN</span>
+      </div>
     </div>
   </div>
 
@@ -197,7 +194,7 @@
     <div class="script names fade">
       Nivetha S S<span class="deg">, B.Sc., MBA</span>
     </div>
-    <p class="script fade" style="font-size:27px;color:var(--gold);margin:12px 0 0;line-height:1.25">
+    <p class="script fade" style="font-size:32px;color:var(--gold);margin:12px 0 0;line-height:1.25">
       Two hearts, one promise,<br>one lifetime of love…
     </p>
   </section>
@@ -209,7 +206,10 @@
     <svg class="rg" viewBox="0 0 100 60" aria-hidden="true"><use href="#rings"/></svg>
     <div class="sm fade">Save the Date</div>
     <div class="card fade">
-      <div id="scratch" onclick="reveal()">TAP TO REVEAL THE DATE</div>
+      <button id="scratch" type="button" aria-label="Tap to reveal the wedding date">
+        <span class="scratch-main">✦ Tap to Reveal the Date ✦</span>
+        <span class="scratch-sub">Tap here to unveil our special day</span>
+      </button>
       <div id="dt" style="display:none">
         <div class="sm">Saturday</div>
         <div class="date">16 · 01 · 2027</div>
@@ -232,7 +232,7 @@
     <div class="sm fade">A Love Story</div>
     <h2 class="script fade">Love was our choice</h2>
     <div class="card fade">
-      <p class="script" style="font-size:30px;color:var(--sage);margin:0">
+      <p class="script" style="font-size:32px;color:var(--sage);margin:0">
         Out of all the world, my heart chose you.
       </p>
     </div>
@@ -245,26 +245,44 @@
   <section>
     <div class="sm fade">Our Memories</div>
     <h2 class="script fade">From school days to forever</h2>
-    <div class="car" id="car">
-      <figure class="sl">
-        <img src="assets/photo-1.jpg" alt="Where it all began: two classmates and one quiet smile.">
-        <figcaption><span class="script cap">Where it all began: two classmates and one quiet smile.</span></figcaption>
-      </figure>
-      <figure class="sl">
-        <img src="assets/photo-2.jpg" alt="Friends first, always.">
-        <figcaption><span class="script cap">Friends first, always.</span></figcaption>
-      </figure>
-      <figure class="sl">
-        <img src="assets/photo-3.jpg" alt="From school benches to forever.">
-        <figcaption><span class="script cap">From school benches to forever.</span></figcaption>
-      </figure>
-      <figure class="sl">
-        <img src="assets/photo-4.jpg" alt="Loved you then, love you still. Now our best chapter begins.">
-        <figcaption><span class="script cap">Loved you then, love you still. Now our best chapter begins.</span></figcaption>
-      </figure>
+    <div class="car-wrap">
+      <button class="car-arrow prev" id="pprev-side" type="button" aria-label="Previous photo">‹</button>
+      <div class="car" id="car" tabindex="0" aria-label="Couple photo gallery">
+        <figure class="sl">
+          <img src="assets/photo-1.jpg" alt="Where it all began: two classmates and one quiet smile." draggable="false">
+          <figcaption><span class="script cap">Where it all began: two classmates and one quiet smile.</span></figcaption>
+        </figure>
+        <figure class="sl">
+          <img src="assets/photo-2.jpg" alt="Friends first, always." draggable="false">
+          <figcaption><span class="script cap">Friends first, always.</span></figcaption>
+        </figure>
+        <figure class="sl">
+          <img src="assets/photo-3.jpg" alt="From school benches to forever." draggable="false">
+          <figcaption><span class="script cap">From school benches to forever.</span></figcaption>
+        </figure>
+        <figure class="sl">
+          <img src="assets/photo-4.jpg" alt="Loved you then, love you still. Now our best chapter begins." draggable="false">
+          <figcaption><span class="script cap">Loved you then, love you still. Now our best chapter begins.</span></figcaption>
+        </figure>
+      </div>
+      <button class="car-arrow next" id="pnext-side" type="button" aria-label="Next photo">›</button>
     </div>
-    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
-    <div class="sm" style="margin-top:6px">♥ Swipe ♥</div>
+    <div class="pnav">
+      <button class="arr" id="pprev" type="button" aria-label="Previous photo">←</button>
+      <div class="dots" id="dots">
+        <button type="button" aria-label="Photo 1"></button>
+        <button type="button" aria-label="Photo 2"></button>
+        <button type="button" aria-label="Photo 3"></button>
+        <button type="button" aria-label="Photo 4"></button>
+      </div>
+      <span class="sm" id="pcount">01 / 04</span>
+      <button class="arr n" id="pnext" type="button" aria-label="Next photo">→</button>
+    </div>
+    <div class="swipe-cue" aria-hidden="true">
+      <span class="cue-l">←</span>
+      <span>Swipe or Click Photos</span>
+      <span class="cue-r">→</span>
+    </div>
   </section>
 
   <div class="hd" aria-hidden="true"><span>♥</span></div>
@@ -288,7 +306,14 @@
         </svg>
         <div>Sacred Heart Shrine<br>Egmore, Chennai</div>
       </div>
-      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Sacred+Heart+Shrine+Egmore+Chennai" target="_blank" rel="noopener">Directions</a>
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Sacred+Heart+Shrine+Egmore+Chennai" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z" fill="currentColor"/>
+          <circle cx="12" cy="10" r="2.6" fill="#7f1d38"/>
+        </svg>
+        <span>Get Directions</span>
+        <span class="btn-arrow" aria-hidden="true">→</span>
+      </a>
     </div>
 
     <div class="hd fade" style="margin:30px auto 22px"><span>✝</span></div>
@@ -309,7 +334,14 @@
         </svg>
         <div>YMCA Auditorium<br>Vepery, Chennai</div>
       </div>
-      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=YMCA+Auditorium+Vepery+Chennai" target="_blank" rel="noopener">Directions</a>
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=YMCA+Auditorium+Vepery+Chennai" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z" fill="currentColor"/>
+          <circle cx="12" cy="10" r="2.6" fill="#7f1d38"/>
+        </svg>
+        <span>Get Directions</span>
+        <span class="btn-arrow" aria-hidden="true">→</span>
+      </a>
     </div>
   </section>
 
@@ -350,11 +382,11 @@
       your blessings our most treasured keepsake,<br>
       and your love a beautiful part of our forever.
     </p>
-    <h2 class="script fade" style="font-size:38px;line-height:1.2;margin:22px 0 14px">
+    <h2 class="script fade" style="font-size:42px;line-height:1.2;margin:22px 0 14px">
       Come witness the beginning of our<br>Happily Ever After ♡
     </h2>
     <p class="par fade" style="margin-bottom:0">With love and joyful hearts,</p>
-    <div class="script fade" style="font-size:42px;color:var(--gold);margin-top:2px">Nathaniel &amp; Nivetha</div>
+    <div class="script fade" style="font-size:50px;color:var(--gold);margin-top:2px">Nathaniel &amp; Nivetha</div>
     <div class="hd fade" style="margin:20px auto"><span>✝</span></div>
     <p class="par fade" style="font-size:16px">Forever begins here… and we would love for you to be part of it.</p>
   </section>

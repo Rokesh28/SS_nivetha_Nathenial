@@ -15,9 +15,10 @@ const COUPLE_NAME = 'Nivetha & Nathaniel';
 const WISHES = [];
 
 // ============================================================
-// Envelope & Scroll Reveal
+// 3D Envelope Opening & Scroll Reveal
 // ============================================================
 const env = document.getElementById('env');
+document.body.classList.add('locked');
 
 function observeFadeElements() {
   const io = new IntersectionObserver(
@@ -39,12 +40,16 @@ function observeFadeElements() {
 }
 
 function openEnv() {
+  if (env.classList.contains('open')) return;
   env.classList.add('open');
   startMusic();
+
+  // Allow the flap hinge + card glide animation to play before fading into the invite
   setTimeout(function () {
     env.classList.add('gone');
+    document.body.classList.remove('locked');
     observeFadeElements();
-  }, 1000);
+  }, 1350);
 }
 
 env.addEventListener('click', openEnv);
@@ -58,11 +63,16 @@ env.addEventListener('keydown', function (e) {
 // ============================================================
 // Tap-to-Reveal Date
 // ============================================================
+const scratchBtn = document.getElementById('scratch');
+const dateReveal = document.getElementById('dt');
+
 function reveal() {
-  document.getElementById('scratch').style.display = 'none';
-  document.getElementById('dt').style.display = 'block';
+  scratchBtn.style.display = 'none';
+  dateReveal.style.display = 'block';
+  dateReveal.classList.add('revealed');
 }
 
+scratchBtn.addEventListener('click', reveal);
 window.reveal = reveal;
 
 // ============================================================
@@ -87,26 +97,107 @@ tick();
 setInterval(tick, 1000);
 
 // ============================================================
-// Photo Carousel Dots
+// Photo Carousel — Arrows, Clickable Dots, Mouse Drag & Keys
 // ============================================================
-const car = document.getElementById('car');
-const dots = document.querySelectorAll('#dots i');
+(function () {
+  const car = document.getElementById('car');
+  const dots = Array.from(document.querySelectorAll('#dots button'));
+  const prevBtn = document.getElementById('pprev');
+  const nextBtn = document.getElementById('pnext');
+  const prevOverlay = document.getElementById('pprev-side');
+  const nextOverlay = document.getElementById('pnext-side');
+  const countEl = document.getElementById('pcount');
+  const total = car.children.length;
 
-function updatePhotoDots() {
-  const slide = car.children[0];
-  if (!slide) return;
-  const step = slide.offsetWidth + 14;
-  const idx = Math.max(
-    0,
-    Math.min(dots.length - 1, Math.round(car.scrollLeft / step))
-  );
-  dots.forEach(function (d, k) {
-    d.classList.toggle('on', k === idx);
+  function pad(x) {
+    return (x < 10 ? '0' : '') + x;
+  }
+
+  function getStep() {
+    const slide = car.children[0];
+    return slide ? slide.offsetWidth + 14 : 1;
+  }
+
+  function getCurrentIndex() {
+    return Math.max(0, Math.min(total - 1, Math.round(car.scrollLeft / getStep())));
+  }
+
+  function goToSlide(index) {
+    const clamped = Math.max(0, Math.min(total - 1, index));
+    car.scrollTo({ left: clamped * getStep(), behavior: 'smooth' });
+    if (nextOverlay) nextOverlay.classList.add('interacted');
+  }
+
+  function updatePhotoUI() {
+    const idx = getCurrentIndex();
+    dots.forEach(function (d, k) {
+      d.classList.toggle('on', k === idx);
+      d.setAttribute('aria-current', k === idx ? 'true' : 'false');
+    });
+    if (countEl) countEl.textContent = pad(idx + 1) + ' / ' + pad(total);
+    if (prevBtn) prevBtn.disabled = idx === 0;
+    if (nextBtn) nextBtn.disabled = idx === total - 1;
+    if (prevOverlay) prevOverlay.disabled = idx === 0;
+    if (nextOverlay) nextOverlay.disabled = idx === total - 1;
+  }
+
+  car.addEventListener('scroll', updatePhotoUI);
+  window.addEventListener('resize', updatePhotoUI);
+
+  dots.forEach(function (dot, idx) {
+    dot.addEventListener('click', function () {
+      goToSlide(idx);
+    });
   });
-}
 
-car.addEventListener('scroll', updatePhotoDots);
-updatePhotoDots();
+  function stepBy(delta) {
+    goToSlide(getCurrentIndex() + delta);
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', function () { stepBy(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { stepBy(1); });
+  if (prevOverlay) prevOverlay.addEventListener('click', function () { stepBy(-1); });
+  if (nextOverlay) nextOverlay.addEventListener('click', function () { stepBy(1); });
+
+  // Keyboard Left/Right support when carousel is focused
+  car.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepBy(-1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepBy(1);
+    }
+  });
+
+  // Mouse click-and-drag swiping for desktop browsers
+  let isDown = false;
+  let startX = 0;
+  let startScroll = 0;
+
+  car.addEventListener('mousedown', function (e) {
+    isDown = true;
+    startX = e.pageX;
+    startScroll = car.scrollLeft;
+    car.classList.add('dragging');
+    if (nextOverlay) nextOverlay.classList.add('interacted');
+  });
+
+  window.addEventListener('mousemove', function (e) {
+    if (!isDown) return;
+    e.preventDefault();
+    car.scrollLeft = startScroll - (e.pageX - startX);
+  });
+
+  window.addEventListener('mouseup', function () {
+    if (!isDown) return;
+    isDown = false;
+    car.classList.remove('dragging');
+    goToSlide(getCurrentIndex());
+  });
+
+  updatePhotoUI();
+})();
 
 // ============================================================
 // Background Music Controls
@@ -169,7 +260,7 @@ document.addEventListener('visibilitychange', function () {
         },
       ];
 
-  list.forEach(function (w) {
+  list.forEach(function (w, idx) {
     const card = document.createElement('div');
     card.className = 'wcard';
 
@@ -191,7 +282,14 @@ document.addEventListener('visibilitychange', function () {
     wc.appendChild(card);
 
     if (list.length <= 8) {
-      wd.appendChild(document.createElement('i'));
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', 'Go to wish ' + (idx + 1));
+      dot.addEventListener('click', function () {
+        const step = wc.children[0].offsetWidth + 14;
+        wc.scrollTo({ left: idx * step, behavior: 'smooth' });
+      });
+      wd.appendChild(dot);
     }
   });
 
