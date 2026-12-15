@@ -9,6 +9,60 @@ const TARGET_DATE = new Date(2027, 0, 16, 16, 30, 0);
 const COUPLE_NAME = 'Nivetha & Nathaniel';
 
 // ============================================================
+// Light / Dark Theme Toggle (Sun & Moon Switch)
+// ============================================================
+const thmBtn = document.getElementById('thm');
+
+(function () {
+  const root = document.documentElement;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function getSavedTheme() {
+    try {
+      return localStorage.getItem('wedding-theme');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function applyTheme(theme, persist) {
+    const isDark = theme === 'dark';
+    root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    root.style.background = isDark ? '#2c1219' : '#fdebed';
+    if (thmBtn) {
+      thmBtn.setAttribute('aria-checked', String(isDark));
+      thmBtn.setAttribute(
+        'aria-label',
+        isDark ? 'Switch to light theme' : 'Switch to dark theme'
+      );
+    }
+    if (persist) {
+      try {
+        localStorage.setItem('wedding-theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+  }
+
+  const saved = getSavedTheme();
+  applyTheme(saved || (media.matches ? 'dark' : 'light'), false);
+
+  if (thmBtn) {
+    thmBtn.addEventListener('click', function () {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next, true);
+    });
+  }
+
+  if (media.addEventListener) {
+    media.addEventListener('change', function (e) {
+      if (!getSavedTheme()) {
+        applyTheme(e.matches ? 'dark' : 'light', false);
+      }
+    });
+  }
+})();
+
+// ============================================================
 // 3D Envelope Opening & Scroll Reveal
 // ============================================================
 const env = document.getElementById('env');
@@ -42,6 +96,7 @@ function openEnv() {
   setTimeout(function () {
     env.classList.add('gone');
     document.body.classList.remove('locked');
+    if (thmBtn) thmBtn.classList.add('show');
     observeFadeElements();
   }, 1350);
 }
