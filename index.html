@@ -352,24 +352,41 @@
     <div class="sm fade">With Love</div>
     <h2 class="script fade">Leave us a happy thought</h2>
     <p class="par fade">Your words will become part of the story we carry into forever.</p>
-    <div class="car wcar" id="wcar"></div>
-    <div class="wnav">
+    <div class="car wcar" id="wcar" tabindex="0" aria-label="Guest wishes"></div>
+    <div class="wnav" id="wnav">
       <button class="arr" id="wprev" type="button" aria-label="Previous wish">←</button>
       <div class="dots" id="wdots"></div>
       <span class="sm" id="wcount"></span>
       <button class="arr n" id="wnext" type="button" aria-label="Next wish">→</button>
     </div>
-    <div class="card fc fade">
-      <div class="sm">Write us a note</div>
-      <label class="lb" for="wname">Your name</label>
-      <input class="winp" id="wname" type="text" maxlength="60" placeholder="How should we sign it?" autocomplete="name">
-      <label class="lb" for="wmsg">Your wishes</label>
-      <textarea class="winp" id="wmsg" rows="4" maxlength="400" placeholder="A blessing, a memory, or a little advice for forever…"></textarea>
-      <button class="sendb" id="wsend" type="button"><span>Send your wish</span><span>♡</span></button>
-      <div id="werr" class="note" style="min-height:22px"></div>
-      <div class="note">Your wish is sent to us on WhatsApp, and we will add it here for everyone to read.</div>
+    <div class="wall-wrap">
+      <button class="wall-btn" id="wall-btn" type="button" hidden>View all wishes</button>
     </div>
+    <form class="card fc fade" id="wform" novalidate>
+      <div class="sm">Write us a note</div>
+      <!-- Quiet honeypot field for spam protection -->
+      <div class="hp-field" aria-hidden="true">
+        <label for="wweb">Website</label>
+        <input id="wweb" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <label class="lb" for="wname">Your name</label>
+      <input class="winp" id="wname" name="name" type="text" maxlength="60" placeholder="How should we sign it?" autocomplete="name" required>
+      <label class="lb" for="wmsg">Your wishes</label>
+      <textarea class="winp" id="wmsg" name="message" rows="4" maxlength="500" placeholder="A blessing, a memory, or a little advice for forever…" required></textarea>
+      <button class="sendb" id="wsend" type="submit"><span>Send your wish</span><span>♡</span></button>
+      <div id="werr" class="note wstatus" role="status" aria-live="polite"></div>
+      <div class="note">Your wish will be saved and appear right here on our invitation for everyone to read. Please avoid including private details like phone numbers or addresses.</div>
+    </form>
   </section>
+
+  <!-- All Wishes Modal -->
+  <dialog class="wdialog" id="wall-dialog" aria-labelledby="wall-title">
+    <div class="wdialog-head">
+      <h3 class="script" id="wall-title">Wishes for Nathaniel &amp; Nivetha</h3>
+      <button class="wdialog-close" id="wall-close" type="button" aria-label="Close wishes">✕</button>
+    </div>
+    <div class="wdialog-grid" id="wall-grid"></div>
+  </dialog>
 
   <div class="hd" aria-hidden="true"><span>♥</span></div>
 
@@ -391,6 +408,7 @@
     <p class="par fade" style="font-size:16px">Forever begins here… and we would love for you to be part of it.</p>
   </section>
 
+  <script src="guestbook-config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -5,14 +5,8 @@
 // Target wedding ceremony date/time: Year, Month (0-indexed: 0 = Jan), Day, Hour, Min, Sec
 const TARGET_DATE = new Date(2027, 0, 16, 16, 30, 0);
 
-// WhatsApp phone number (digits only, with country code, e.g. '919876543210')
-const WHATSAPP_NUMBER = '';
-
-// Couple display name used in the WhatsApp message & empty wishes placeholder
+// Couple display name used for the empty wishes placeholder
 const COUPLE_NAME = 'Nivetha & Nathaniel';
-
-// Add guest wishes here as { n: 'Guest Name', m: 'Their message' }
-const WISHES = [];
 
 // ============================================================
 // 3D Envelope Opening & Scroll Reveal
@@ -242,7 +236,7 @@ document.addEventListener('visibilitychange', function () {
 });
 
 // ============================================================
-// Wishes Carousel & WhatsApp Submission
+// Shared Guestbook — Google Sheets + Apps Script (JSONP)
 // ============================================================
 (function () {
   const wc = document.getElementById('wcar');
@@ -250,116 +244,298 @@ document.addEventListener('visibilitychange', function () {
   const ct = document.getElementById('wcount');
   const pv = document.getElementById('wprev');
   const nx = document.getElementById('wnext');
+  const nav = document.getElementById('wnav');
+  const form = document.getElementById('wform');
+  const submitBtn = document.getElementById('wsend');
+  const statusEl = document.getElementById('werr');
+  const viewAllBtn = document.getElementById('wall-btn');
+  const allDialog = document.getElementById('wall-dialog');
+  const allGrid = document.getElementById('wall-grid');
+  const closeAllBtn = document.getElementById('wall-close');
+  if (!wc || !form) return;
 
-  const list = WISHES.length
-    ? WISHES
-    : [
-        {
-          n: COUPLE_NAME,
-          m: 'Be the first to leave us a wish. Every word from you will find a home right here.',
-        },
-      ];
-
-  list.forEach(function (w, idx) {
-    const card = document.createElement('div');
-    card.className = 'wcard';
-
-    const quote = document.createElement('div');
-    quote.className = 'wq';
-    quote.textContent = '\u201C';
-
-    const msg = document.createElement('p');
-    msg.className = 'wtx';
-    msg.textContent = w.m;
-
-    const author = document.createElement('div');
-    author.className = 'script wn';
-    author.textContent = w.n;
-
-    card.appendChild(quote);
-    card.appendChild(msg);
-    card.appendChild(author);
-    wc.appendChild(card);
-
-    if (list.length <= 8) {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.setAttribute('aria-label', 'Go to wish ' + (idx + 1));
-      dot.addEventListener('click', function () {
-        const step = wc.children[0].offsetWidth + 14;
-        wc.scrollTo({ left: idx * step, behavior: 'smooth' });
-      });
-      wd.appendChild(dot);
-    }
-  });
-
-  if (list.length < 2) {
-    pv.style.display = 'none';
-    nx.style.display = 'none';
-    ct.style.display = 'none';
-    wd.style.display = 'none';
-  }
+  const endpoint = String(window.WEDDING_WISHES_ENDPOINT || '').trim();
+  const setupMessage =
+    'The shared guestbook is being prepared. Check back soon to leave your wish.';
+  let wishes = [];
 
   function pad(x) {
     return (x < 10 ? '0' : '') + x;
   }
 
-  function updateWishPos() {
-    const step = wc.children[0].offsetWidth + 14;
-    const i = Math.max(
-      0,
-      Math.min(list.length - 1, Math.round(wc.scrollLeft / step))
-    );
-    const d = wd.children;
-    for (let k = 0; k < d.length; k++) {
-      d[k].classList.toggle('on', k === i);
-    }
-    ct.textContent = pad(i + 1) + ' / ' + pad(list.length);
+  function showStatus(msg, isError) {
+    statusEl.textContent = msg;
+    statusEl.classList.toggle('is-error', Boolean(isError));
   }
 
-  wc.addEventListener('scroll', updateWishPos);
-  updateWishPos();
+  function jsonp(params) {
+    return new Promise(function (resolve, reject) {
+      const callbackName =
+        'weddingWishCallback' + Date.now() + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      const url = new URL(endpoint);
+      Object.keys(params).forEach(function (key) {
+        url.searchParams.set(key, params[key]);
+      });
+      url.searchParams.set('callback', callbackName);
+      url.searchParams.set('_', String(Date.now()));
 
-  pv.addEventListener('click', function () {
-    wc.scrollBy({
-      left: -(wc.children[0].offsetWidth + 14),
-      behavior: 'smooth',
+      let finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(timeout);
+        delete window[callbackName];
+        script.remove();
+      }
+
+      const timeout = window.setTimeout(function () {
+        finish();
+        reject(new Error('The guestbook took too long to respond. Please try again.'));
+      }, 15000);
+
+      window[callbackName] = function (result) {
+        finish();
+        if (result && result.ok) {
+          resolve(result);
+        } else {
+          reject(
+            new Error(
+              (result && result.error) || 'We could not save your wish. Please try again.'
+            )
+          );
+        }
+      };
+
+      script.onerror = function () {
+        finish();
+        reject(new Error('Could not reach the guestbook. Please try again in a moment.'));
+      };
+
+      script.src = url.toString();
+      document.body.appendChild(script);
     });
-  });
+  }
 
-  nx.addEventListener('click', function () {
-    wc.scrollBy({
-      left: wc.children[0].offsetWidth + 14,
-      behavior: 'smooth',
+  function getStep() {
+    const first = wc.children[0];
+    return first ? first.offsetWidth + 14 : 1;
+  }
+
+  function getCurrentIndex() {
+    const count = Math.max(1, wc.children.length);
+    return Math.max(0, Math.min(count - 1, Math.round(wc.scrollLeft / getStep())));
+  }
+
+  function goToWish(idx) {
+    const count = Math.max(1, wc.children.length);
+    const clamped = Math.max(0, Math.min(count - 1, idx));
+    wc.scrollTo({ left: clamped * getStep(), behavior: 'smooth' });
+  }
+
+  function updateWishPos() {
+    const count = wc.children.length;
+    if (count < 2) return;
+    const i = getCurrentIndex();
+    const dots = wd.children;
+    for (let k = 0; k < dots.length; k++) {
+      dots[k].classList.toggle('on', k === i);
+    }
+    ct.textContent = pad(i + 1) + ' / ' + pad(count);
+    pv.disabled = i === 0;
+    nx.disabled = i === count - 1;
+  }
+
+  function renderWishes() {
+    wc.replaceChildren();
+    wd.replaceChildren();
+
+    const displayList = wishes.length
+      ? wishes
+      : [
+          {
+            name: COUPLE_NAME,
+            message:
+              'Be the first to leave us a wish. Every word from you will find a home right here.',
+          },
+        ];
+
+    displayList.forEach(function (w, idx) {
+      const card = document.createElement('div');
+      card.className = 'wcard';
+
+      const quote = document.createElement('div');
+      quote.className = 'wq';
+      quote.textContent = '\u201C';
+
+      const msg = document.createElement('p');
+      msg.className = 'wtx';
+      msg.textContent = w.message;
+
+      const author = document.createElement('div');
+      author.className = 'script wn';
+      author.textContent = w.name;
+
+      card.appendChild(quote);
+      card.appendChild(msg);
+      card.appendChild(author);
+      wc.appendChild(card);
+
+      if (displayList.length > 1 && displayList.length <= 8) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', 'Go to wish ' + (idx + 1));
+        dot.addEventListener('click', function () {
+          goToWish(idx);
+        });
+        wd.appendChild(dot);
+      }
     });
-  });
 
-  document.getElementById('wsend').addEventListener('click', function () {
-    const name = document.getElementById('wname').value.trim();
-    const message = document.getElementById('wmsg').value.trim();
-    const err = document.getElementById('werr');
+    const hasMultiple = displayList.length > 1;
+    nav.style.display = hasMultiple ? 'flex' : 'none';
+    wd.style.display = hasMultiple && displayList.length <= 8 ? 'flex' : 'none';
+    viewAllBtn.hidden = wishes.length === 0;
 
-    if (!name || !message) {
-      err.textContent = 'Please add your name and your wish.';
+    wc.scrollLeft = 0;
+    updateWishPos();
+  }
+
+  function renderAllWishes() {
+    allGrid.replaceChildren();
+    wishes.forEach(function (w) {
+      const item = document.createElement('article');
+      item.className = 'wdialog-card';
+
+      const msg = document.createElement('p');
+      msg.textContent = '\u201C' + w.message + '\u201D';
+
+      const author = document.createElement('div');
+      author.className = 'script wdialog-name';
+      author.textContent = w.name;
+
+      item.appendChild(msg);
+      item.appendChild(author);
+      allGrid.appendChild(item);
+    });
+  }
+
+  async function loadWishes() {
+    if (!endpoint) {
+      renderWishes();
+      showStatus(setupMessage, false);
       return;
     }
 
-    const text =
-      'Wishes for ' +
-      COUPLE_NAME +
-      ' \uD83D\uDC8C\n\n\u201C' +
-      message +
-      '\u201D\n\n\u2014 ' +
-      name;
+    try {
+      const result = await jsonp({ action: 'list' });
+      wishes = Array.isArray(result.wishes)
+        ? result.wishes.filter(function (w) {
+            return w && String(w.name || '').trim() && String(w.message || '').trim();
+          })
+        : [];
+      renderWishes();
+      if (allDialog && allDialog.open) renderAllWishes();
+    } catch (err) {
+      renderWishes();
+      showStatus(err.message, true);
+    }
+  }
 
-    const a = document.createElement('a');
-    a.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
-    a.target = '_blank';
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+  wc.addEventListener('scroll', updateWishPos);
+  window.addEventListener('resize', updateWishPos);
 
-    err.textContent = 'Opening WhatsApp… just press send. Thank you! \u2661';
+  pv.addEventListener('click', function () {
+    goToWish(getCurrentIndex() - 1);
   });
+
+  nx.addEventListener('click', function () {
+    goToWish(getCurrentIndex() + 1);
+  });
+
+  wc.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goToWish(getCurrentIndex() - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goToWish(getCurrentIndex() + 1);
+    }
+  });
+
+  // Mouse click-and-drag support on desktop
+  let isDown = false;
+  let startX = 0;
+  let startScroll = 0;
+  wc.addEventListener('mousedown', function (e) {
+    if (wc.children.length < 2) return;
+    isDown = true;
+    startX = e.pageX;
+    startScroll = wc.scrollLeft;
+    wc.classList.add('dragging');
+  });
+  window.addEventListener('mousemove', function (e) {
+    if (!isDown) return;
+    e.preventDefault();
+    wc.scrollLeft = startScroll - (e.pageX - startX);
+  });
+  window.addEventListener('mouseup', function () {
+    if (!isDown) return;
+    isDown = false;
+    wc.classList.remove('dragging');
+    goToWish(getCurrentIndex());
+  });
+
+  // View all wishes modal
+  if (viewAllBtn && allDialog && closeAllBtn) {
+    viewAllBtn.addEventListener('click', function () {
+      renderAllWishes();
+      allDialog.showModal();
+    });
+    closeAllBtn.addEventListener('click', function () {
+      allDialog.close();
+    });
+    allDialog.addEventListener('click', function (e) {
+      if (e.target === allDialog) allDialog.close();
+    });
+  }
+
+  // Form submission to Google Sheets backend
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const data = new FormData(form);
+    if (String(data.get('website') || '').trim()) return;
+
+    const name = String(data.get('name') || '').trim().slice(0, 60);
+    const message = String(data.get('message') || '').trim().slice(0, 500);
+
+    if (!name || !message) {
+      showStatus('Please add your name and your wish.', true);
+      return;
+    }
+
+    if (!endpoint) {
+      showStatus(setupMessage, true);
+      return;
+    }
+
+    submitBtn.disabled = true;
+    showStatus('Sending your lovely note…', false);
+    try {
+      await jsonp({ action: 'add', name: name, message: message, website: '' });
+      form.reset();
+      showStatus(
+        'Your wish has been added. Thank you for being part of our story! \u2661',
+        false
+      );
+      await loadWishes();
+    } catch (err) {
+      showStatus(err.message, true);
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  renderWishes();
+  loadWishes();
 })();

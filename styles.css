@@ -1405,9 +1405,14 @@ section:nth-of-type(even):after {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.sendb:hover {
+.sendb:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(125, 26, 54, 0.35);
+}
+
+.sendb:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .note {
@@ -1415,4 +1420,127 @@ section:nth-of-type(even):after {
   color: var(--soft);
   font-size: 15px;
   margin-top: 10px;
+}
+
+.wstatus {
+  min-height: 22px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.wstatus.is-error {
+  color: var(--sage);
+}
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wall-wrap {
+  margin: -10px 0 22px;
+}
+
+.wall-btn {
+  display: inline-block;
+  padding: 7px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.wall-btn:hover {
+  background: var(--bur);
+  color: #f3e2bd;
+}
+
+/* All Wishes Modal Dialog */
+.wdialog {
+  width: min(560px, 92vw);
+  max-height: 82vh;
+  padding: 24px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--gold);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(20, 4, 10, 0.45);
+}
+
+.wdialog::backdrop {
+  background: rgba(24, 4, 10, 0.68);
+  backdrop-filter: blur(4px);
+}
+
+.wdialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wdialog-head h3 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 400;
+  color: var(--sage);
+}
+
+.wdialog-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.wdialog-grid {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  overflow-y: auto;
+  max-height: 60vh;
+  padding-right: 4px;
+  text-align: left;
+}
+
+.wdialog-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.wdialog-card p {
+  margin: 0 0 10px;
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.wdialog-card .wdialog-name {
+  font-size: 28px;
+  color: var(--sage);
+  text-align: right;
+  overflow-wrap: anywhere;
 }
