@@ -1362,21 +1362,43 @@ section:nth-of-type(even):after {
 /* Wishes Carousel & Form */
 .wcar {
   margin: 18px -26px 0;
+  padding: 12px 9% 22px;
 }
 
 .wcard {
+  position: relative;
   flex: 0 0 100%;
   scroll-snap-align: center;
-  background: none;
-  border: 0;
-  border-radius: 14px;
-  padding: 4px 14px;
+  background: var(--card);
+  border: 1px solid rgba(128, 82, 15, 0.32);
+  border-radius: 18px;
+  padding: 24px 26px 26px;
   text-align: center;
   align-items: center;
-  min-height: 190px;
+  justify-content: center;
+  min-height: 215px;
   display: flex;
   flex-direction: column;
-  box-shadow: none;
+  box-shadow: 0 12px 28px rgba(106, 29, 51, 0.11),
+    0 2px 6px rgba(106, 29, 51, 0.06);
+}
+
+.wcard:before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(128, 82, 15, 0.16);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .wcard {
+  border-color: rgba(230, 200, 143, 0.32);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+}
+
+:root[data-theme="dark"] .wcard:before {
+  border-color: rgba(230, 200, 143, 0.16);
 }
 
 .wq {
